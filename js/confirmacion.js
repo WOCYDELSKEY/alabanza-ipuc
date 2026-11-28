@@ -16,6 +16,31 @@ function mostrarError(mensaje){estadoCarga.classList.add("oculto");contenido.cla
 function formatearFecha(fechaTexto){const fecha=new Date(fechaTexto+"T12:00:00");const texto=fecha.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return texto.charAt(0).toUpperCase()+texto.slice(1);}
 function bloquearBotones(){btnConfirmar.disabled=true;btnNoPuedo.disabled=true;}
 function mostrarResultado(tipo,mensaje){mensajeResultado.className=`mensaje-resultado ${tipo}`;mensajeResultado.textContent=mensaje;mensajeResultado.classList.remove("oculto");}
+function mostrarModalResultado(tipo,mensaje){
+  const modal=document.getElementById("modalResultado");
+  const icono=document.getElementById("iconoModalResultado");
+  const titulo=document.getElementById("tituloModalResultado");
+  const texto=document.getElementById("textoModalResultado");
+  modal.classList.remove("oculto");
+  modal.classList.toggle("modal-exito",tipo==="exito");
+  modal.classList.toggle("modal-rechazo",tipo!=="exito");
+  icono.textContent=tipo==="exito"?"✅":"⚠️";
+  titulo.textContent=tipo==="exito"?"¡Respuesta registrada!":"No se pudo completar";
+  texto.textContent=mensaje;
+  document.body.classList.add("modal-abierto");
+  document.getElementById("btnCerrarModal").focus();
+}
+function cerrarModalResultado(){
+  document.getElementById("modalResultado").classList.add("oculto");
+  document.body.classList.remove("modal-abierto");
+}
+document.getElementById("btnCerrarModal").addEventListener("click",cerrarModalResultado);
+document.getElementById("modalResultado").addEventListener("click",(evento)=>{
+  if(evento.target.id==="modalResultado")cerrarModalResultado();
+});
+document.addEventListener("keydown",(evento)=>{
+  if(evento.key==="Escape"&&!document.getElementById("modalResultado").classList.contains("oculto"))cerrarModalResultado();
+});
 async function cargarAsignacion(){
   if(!token){mostrarError("El enlace de confirmación no contiene un token válido.");return;}
   try{
@@ -41,10 +66,10 @@ async function registrarRespuesta(estado){
     if(error)throw error;
     if(!data?.ok)throw new Error(data?.mensaje||"No se pudo registrar la respuesta.");
     asignacionActual.estado=estado;
-    if(estado==="Confirmado")mostrarResultado("exito","✅ ¡Respuesta actualizada! Tu participación está confirmada. Si tu disponibilidad cambia, puedes modificarla desde este mismo enlace. 🙏");
-    else mostrarResultado("rechazo","❌ ¡Respuesta actualizada! Registramos que no puedes participar. Si tu disponibilidad cambia, puedes modificarla desde este mismo enlace.");
+    if(estado==="Confirmado")mostrarModalResultado("exito","Tu participación está confirmada. Si tu disponibilidad cambia, puedes modificarla desde este mismo enlace. 🙏");
+    else mostrarModalResultado("rechazo","Registramos que no puedes participar. Si tu disponibilidad cambia, puedes modificarla desde este mismo enlace.");
     btnConfirmar.disabled=false;btnNoPuedo.disabled=false;
-  }catch(error){console.error("Error registrando respuesta:",error);btnConfirmar.disabled=false;btnNoPuedo.disabled=false;mostrarResultado("rechazo","⚠️ No fue posible registrar tu respuesta. Intenta nuevamente o contacta al líder.");}
+  }catch(error){console.error("Error registrando respuesta:",error);btnConfirmar.disabled=false;btnNoPuedo.disabled=false;mostrarModalResultado("rechazo","No fue posible registrar tu respuesta. Intenta nuevamente o contacta al líder.");}
 }
 btnConfirmar.addEventListener("click",()=>registrarRespuesta("Confirmado"));
 btnNoPuedo.addEventListener("click",()=>registrarRespuesta("No puede"));
